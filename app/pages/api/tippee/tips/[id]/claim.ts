@@ -40,7 +40,11 @@ async function handleClaimTip(
     res.status(StatusCodes.NOT_FOUND).end();
     return;
   }
-  if (tip.tippeeId || session.user.id === tip.tipperId) {
+  if (
+    tip.tippeeId ||
+    session.user.id === tip.tipperId ||
+    tip.status !== "UNCLAIMED"
+  ) {
     // already claimed or trying to claim their own tip
     res.status(StatusCodes.CONFLICT).end();
     return;
