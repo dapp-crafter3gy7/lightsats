@@ -1,4 +1,4 @@
-export enum Routes {
+export enum PageRoutes {
   home = "/",
   dashboard = "/dashboard",
   tips = "/tips",
@@ -8,7 +8,7 @@ export enum Routes {
   tipperWithdraw = "/withdraw?flow=tipper",
   profile = "/profile",
   logout = "/logout",
-  scoreboard = "/scoreboard",
+  leaderboard = "/leaderboard",
   emailSignin = "/auth/signin/email",
   verifySignin = "/verify",
   lnurlAuthSignin = "/auth/signin/lnurl",
@@ -39,12 +39,14 @@ export enum Routes {
   features = "/features",
   users = "/users",
   notifications = "/notifications",
+  leaderboards = "/leaderboards",
+  newLeaderboard = "/leaderboards/new",
 }
 
 export const bitcoinJourneyPages = [
-  Routes.journeyClaimed,
-  Routes.journeyBitcoin,
-  Routes.journeySelectWallet,
-  Routes.withdraw,
-  Routes.journeyCongratulations,
+  PageRoutes.journeyClaimed,
+  PageRoutes.journeyBitcoin,
+  PageRoutes.journeySelectWallet,
+  PageRoutes.withdraw,
+  PageRoutes.journeyCongratulations,
 ];
