@@ -29,7 +29,7 @@ export default async function handler(
 
 async function handleChangeTipStatus(
   req: NextApiRequest,
-  res: NextApiResponse<AdminExtendedTip>
+  res: NextApiResponse<never>
 ) {
   const { id } = req.query;
   const changeStatusRequest = req.body as AdminTipChangeStatusRequest;
