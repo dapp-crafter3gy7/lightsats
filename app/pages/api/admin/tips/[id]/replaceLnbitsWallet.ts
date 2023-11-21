@@ -1,11 +1,11 @@
 import { StatusCodes } from "http-status-codes";
 import { isAdmin } from "lib/admin/isAdmin";
 import { getLightsatsServerSession } from "lib/auth/getLightsatsServerSession";
-import { deleteLnbitsUser } from "lib/lnbits/deleteLnbitsUser";
+import { deleteOldLnbitsWallet } from "lib/deleteOldLnbitsWallet";
+import { createInvoice } from "lib/lnbits/createInvoice";
 import { payInvoice } from "lib/lnbits/payInvoice";
 import { prepareFundingWallet } from "lib/prepareFundingWallet";
 import prisma from "lib/prismadb";
-import { recreateTipFundingInvoice } from "lib/recreateTipFundingInvoice";
 import type { NextApiRequest, NextApiResponse } from "next";
 
 export default async function handler(
@@ -49,22 +49,8 @@ async function handleReplaceLnbitsWallet(
       },
     });
 
-    if (
-      tipWithOldLnbitsWallet.lnbitsWallet &&
-      process.env.LNBITS_MIGRATION_SKIP_OLD_WALLETS !== "true"
-    ) {
-      try {
-        await deleteLnbitsUser(
-          tipWithOldLnbitsWallet.lnbitsWallet.lnbitsUserId
-        );
-      } catch (error) {
-        console.warn("Failed to delete LNbits user", error);
-      }
-      await prisma.lnbitsWallet.delete({
-        where: {
-          id: tipWithOldLnbitsWallet.lnbitsWallet.id,
-        },
-      });
+    if (tipWithOldLnbitsWallet.lnbitsWallet) {
+      await deleteOldLnbitsWallet(tipWithOldLnbitsWallet.lnbitsWallet);
     }
 
     const newLnbitsWalletAdminKey = await prepareFundingWallet(
@@ -72,23 +58,19 @@ async function handleReplaceLnbitsWallet(
       undefined
     );
 
-    const tipWithNewFundingInvoice = await recreateTipFundingInvoice(
-      tipWithOldLnbitsWallet,
-      newLnbitsWalletAdminKey
+    const fundingInvoice = await createInvoice(
+      tipWithOldLnbitsWallet.amount + tipWithOldLnbitsWallet.fee,
+      newLnbitsWalletAdminKey,
+      "Replace Tip wallet",
+      undefined
     );
-
-    if (!tipWithNewFundingInvoice.invoice) {
-      throw new Error(
-        "No funding invoice on tip " + tipWithNewFundingInvoice.id
-      );
-    }
 
     if (!process.env.LNBITS_API_KEY) {
       throw new Error("No LNBITS_API_KEY provided");
     }
 
     const { payInvoiceResponse, payInvoiceResponseBody } = await payInvoice(
-      tipWithNewFundingInvoice.invoice,
+      fundingInvoice.invoice,
       process.env.LNBITS_API_KEY
     );
 
